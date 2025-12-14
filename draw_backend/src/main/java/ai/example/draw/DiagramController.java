@@ -30,20 +30,26 @@ public class DiagramController {
 //The output must start with <mxfile and end with </mxfile>.
 //Use reasonable layout and include nodes/edges for the requested description. And add as=\"geometry\" in every <mxGeometry>""";
 
-        String xml = chatClient.prompt()
+        String raw = chatClient.prompt()
                 //.system(system)
-                .user("创建 draw.io xml for: " + prompt)
+                .user("根据提示：" + prompt+"，创建 draw.io xml 格式输出 , 输出只能是以<mxfile> 开头，以</mxfile>结尾，不要包含额外信息，也不要在xml中加入注释信息")
                 .call()
                 .content();
+        System.out.println(raw);
 
-        // Simple extraction to ensure valid mxfile
-        if (xml == null) {
-            return ResponseEntity.badRequest().body("<mxfile><diagram><mxGraphModel><root><mxCell id=\"0\"/></root></mxGraphModel></diagram></mxfile>");
+        int s = raw.indexOf("<mxfile");
+        int e = raw.lastIndexOf("</mxfile>");
+        if (s >= 0 && e >= 0) {
+            String xml=
+             raw.substring(s, e + "</mxfile>".length());
+            System.out.println(xml);
+            return ResponseEntity.ok(xml);
+
         }
 
 
 
-        System.out.println(xml);
-        return ResponseEntity.ok(xml);
+
+        return ResponseEntity.ok("<mxfile><diagram><mxGraphModel><root><mxCell id=\"0\"/></root></mxGraphModel></diagram></mxfile>");
     }
 }
